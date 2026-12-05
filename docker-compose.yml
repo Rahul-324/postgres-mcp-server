@@ -1,0 +1,24 @@
+# Local PostgreSQL for the MCP server, seeded from docker/init.sql on first start.
+#   docker compose up -d        # start
+#   docker compose down -v      # stop and delete the data volume (re-runs init.sql next time)
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mcp-demo-postgres
+    environment:
+      POSTGRES_DB: mcp_demo
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - mcp-demo-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d mcp_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  mcp-demo-data:

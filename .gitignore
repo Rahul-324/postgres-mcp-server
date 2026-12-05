@@ -1,0 +1,14 @@
+# Build output
+target/
+
+# Runtime logs (the MCP server writes logs/mcp-server.log)
+logs/
+
+# Local MCP client config: contains plaintext database credentials
+.mcp.json
+
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store

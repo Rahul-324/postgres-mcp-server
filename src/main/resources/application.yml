@@ -1,0 +1,48 @@
+# STDIO MCP server: stdout belongs to the JSON-RPC protocol.
+# No web server, no banner, nothing written to the console; logs go to a file only.
+spring:
+  application:
+    name: postgres-mcp-server
+  main:
+    web-application-type: none
+    banner-mode: off
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/mcp_demo}
+    username: ${DB_USER:mcp_readonly}
+    password: ${DB_PASSWORD:mcp_secret_pass}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      read-only: true
+      connection-timeout: 10000
+  jdbc:
+    template:
+      # Applied to the auto-configured JdbcClient used by every tool.
+      query-timeout: 15s
+  ai:
+    mcp:
+      server:
+        name: postgres-mcp-server
+        version: 0.0.1
+        type: SYNC
+        stdio: true
+        capabilities:
+          tool: true
+          resource: true
+          prompt: true
+        annotation-scanner:
+          enabled: true
+
+mcp:
+  postgres:
+    # Comma-separated list of schemas the MCP client may see, e.g. ALLOWED_SCHEMAS=public,reporting
+    allowed-schemas: ${ALLOWED_SCHEMAS:public}
+
+logging:
+  pattern:
+    console:
+  file:
+    name: logs/mcp-server.log
+  level:
+    root: INFO
+    com.example.postgresmcp: DEBUG
